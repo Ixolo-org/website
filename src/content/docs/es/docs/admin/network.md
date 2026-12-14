@@ -138,6 +138,65 @@ Para obtener una dirección automáticamente, elige «DHCP (IPv4 + IPv6)» en
 inet6 2001:db8::20 prefixlen 64
 ```
 
+## Cortafuegos (NPF)
+
+El filtro de paquetes es [NPF](https://github.com/rmind/npf), el de NetBSD,
+en su forma autónoma. Funciona dentro del servidor lwIP y filtra IPv4 e IPv6
+en todas las interfaces, con reglas con estado, tablas y NAT. Se controla a
+través de `/dev/npf`, que solo puede abrir `root`, con el `npfctl` de
+siempre. La sintaxis de las reglas es la de NetBSD: ver `npf.conf(5)` y
+`npfctl(8)`.
+
+El filtrado está **desactivado** hasta que lo arrancas. Un cortafuegos de
+equipo sencillo, que deja salir todo y entrar solo SSH:
+
+```text
+group default {
+	pass final on lo0 all
+	pass stateful out final all
+	pass stateful in final proto tcp to any port 22
+	block all
+}
+```
+
+Ponlo en `/etc/npf.conf`, compruébalo y actívalo en el arranque:
+
+```sh
+npfctl validate          # lee /etc/npf.conf y muestra las reglas
+echo npf=YES >> /etc/rc.conf
+service npf start        # npfctl reload, y luego npfctl start
+npfctl show              # "filtering: active" y las reglas cargadas
+```
+
+`/etc/rc.d/npf` se ejecuta antes de que arranquen los demonios de red. Si la
+configuración no carga, no activa el filtrado. Otras órdenes que usarás:
+
+| Orden | Qué hace |
+|---|---|
+| `npfctl reload` | Vuelve a cargar `/etc/npf.conf`; las conexiones establecidas conservan su estado |
+| `npfctl stop`, `npfctl flush` | Para el filtrado; descarga las reglas |
+| `npfctl stats` | Paquetes que pasan y que se bloquean, y entradas de estado |
+| `npfctl list` | Las conexiones que sigue NPF |
+| `npfctl table <nombre> add <dirección>` | Cambia una tabla en marcha |
+
+En qué se diferencia del NPF de NetBSD:
+
+- Un programa al que se le bloquea un paquete de salida recibe
+  `EHOSTUNREACH` ("No route to host").
+- Las reglas `return-rst` y `return-icmp` bloquean sin enviar la respuesta,
+  y no hay extensión `log`. Las extensiones `normalize`, `ratelimit` y
+  `rndblock` van integradas en `npfctl`.
+- El tráfico entre dos direcciones locales se filtra en la interfaz que
+  tiene la dirección de destino. Solo el tráfico a `127.0.0.1` y `::1` pasa
+  por `lo0`.
+- Si lwIP se reinicia, NPF empieza de cero. Con `npf=YES`, el script de
+  recuperación vuelve a cargar `/etc/npf.conf` cuando las interfaces ya
+  están configuradas, pero se pierden las tablas cambiadas con
+  `npfctl table`, las reglas dinámicas y el estado de las conexiones.
+
+Los detalles están en
+[`external/bsd/npf/README.minix`]({{repo}}/blob/{{branch}}/external/bsd/npf/README.minix).
+
 ## El servidor lwIP
 
 La pila TCP/IP es [lwIP](https://savannah.nongnu.org/projects/lwip/) 2.2.1,
@@ -167,7 +226,9 @@ anterior, así que:
   cortan y los programas tienen que volver a conectar;
 - el script para y vuelve a arrancar los demonios de red conocidos
   (`dhcpcd`, `inetd`, `sshd`, `syslogd`, `named`, `network`…) para que
-  reabran sus sockets y las interfaces se configuren de nuevo.
+  reabran sus sockets y las interfaces se configuren de nuevo;
+- las reglas del cortafuegos se vuelven a cargar si `npf=YES` (ver
+  [arriba](#cortafuegos-npf)).
 
 Un **driver de red** que falla sale más barato: RS lo reinicia, lwIP engancha
 el nuevo proceso a la misma interfaz, y la configuración y los sockets
@@ -246,6 +307,8 @@ directorio a `/etc/openssl/certs.conf` y ejecuta `certctl rehash`.
 - Páginas de manual de NetBSD: [ifconfig.if(5)](https://man.netbsd.org/ifconfig.if.5),
   [rc.conf(5)](https://man.netbsd.org/rc.conf.5),
   [dhcpcd(8)](https://man.netbsd.org/dhcpcd.8),
-  [certctl(8)](https://man.netbsd.org/certctl.8)
+  [certctl(8)](https://man.netbsd.org/certctl.8),
+  [npf.conf(5)](https://man.netbsd.org/npf.conf.5),
+  [npfctl(8)](https://man.netbsd.org/npfctl.8)
 - Guía de red de MINIX 3 upstream (pila y versiones antiguas):
   <https://wiki.minix3.org/doku.php?id=usersguide:networkconfiguration>

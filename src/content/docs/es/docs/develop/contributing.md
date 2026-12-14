@@ -194,7 +194,7 @@ con un commit para cada uno:
 ## Documentación
 
 - **Este sitio** es un repositorio aparte,
-  [davmont/ixolo-site](https://github.com/davmont/ixolo-site). Las correcciones
+  [Ixolo-org/website](https://github.com/Ixolo-org/website). Las correcciones
   de estas páginas van allí.
 - **Los documentos de diseño están en el repositorio del sistema**, junto al
   código que describen (por ejemplo `minix/fs/mfs/JOURNAL_DESIGN.md` o

@@ -232,7 +232,10 @@ add `bootopt=-s` to the kernel line; that has been tested on the live ISO.
 Running {{name}} without a screen, with the console on a serial port, is
 covered in [No graphics: serial console](/en/docs/start/quickstart/#no-graphics-serial-console).
 In short: `console=tty00` moves the console to the first serial port, and the
-ISO's serial console entries add it for you.
+ISO's serial console entries add it for you. `init` then runs a single login
+on that port. Systems built before 8 December 2026 ran two, which fought over
+the line: logins were dropped and `init` logged `getty repeating too quickly
+on port /dev/tty00` ([#523]({{repo}}/pull/523)).
 
 ## Shutting down and rebooting
 

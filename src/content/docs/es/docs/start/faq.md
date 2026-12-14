@@ -98,9 +98,9 @@ hoy está en [La shell y el software](/es/docs/start/shell-packages/#paquetes).
 
 ## ¿Hay escritorio gráfico?
 
-Uno experimental: un compositor Wayland nativo con LXQt sobre Qt 6, con
-renderizado por software. Necesita UEFI y se compila aparte; no está en la
-ISO por defecto ni lo prueba la CI. Consulta
+Uno experimental: KDE Plasma o LXQt sobre Qt 6, con un compositor Wayland
+nativo, renderizado por software y una pantalla de login gráfica. Necesita
+UEFI y se compila aparte; no está en la ISO por defecto ni lo prueba la CI. Consulta
 [El escritorio](/es/docs/admin/desktop/).
 
 ## ¿Y i386 y ARM?

@@ -66,8 +66,8 @@ export const designDocs: [slug: string, file: string, en: [string, string], es: 
   ['design/reclaim', 'RECLAIM_DESIGN.md', ['Memory reclaim', 'Reclaim, compression and disk swap in the memory manager.'], ['Recuperación de memoria', 'Reclaim, compresión y swap a disco en el gestor de memoria.']],
   ['design/xattr', 'XATTR_DESIGN.md', ['Extended attributes', 'xattrs and access control lists.'], ['Atributos extendidos', 'xattr y listas de control de acceso.']],
   ['design/uefi-boot', 'UEFI_BOOT.md', ['UEFI boot', 'The hybrid BIOS + UEFI CD image.'], ['Arranque UEFI', 'La imagen de CD híbrida BIOS + UEFI.']],
-  ['design/wayland', 'WAYLAND.md', ['Wayland', 'Feasibility study and roadmap that led to the wlcompd compositor.'], ['Wayland', 'Estudio de viabilidad y hoja de ruta que llevaron al compositor wlcompd.']],
-  ['design/desktop-build', 'DESKTOP.md', ['Building the desktop', 'How the LXQt and Qt 6 desktop is built and laid over an image.'], ['Compilar el escritorio', 'Cómo se compila el escritorio LXQt y Qt 6 y se añade a una imagen.']],
+  ['design/wayland', 'WAYLAND.md', ['Wayland', 'What the Wayland port shipped, and how the shared memory it needs works.'], ['Wayland', 'Qué incluye el port de Wayland y cómo funciona la memoria compartida que necesita.']],
+  ['design/desktop-build', 'DESKTOP.md', ['Building the desktop', 'How the Qt 6 desktops (KDE Plasma and LXQt) are built and laid over an image.'], ['Compilar el escritorio', 'Cómo se compilan los escritorios sobre Qt 6 (KDE Plasma y LXQt) y se añaden a una imagen.']],
   ['design/third-party', 'THIRD_PARTY.md', ['Third-party software', 'What is vendored, at which version, and how it is upgraded.'], ['Software de terceros', 'Qué se incluye, en qué versión y cómo se actualiza.']],
   ['design/devtools', 'devtools/README.md', ['QEMU developer tools', 'Scripts to boot, drive, stress and debug test images.'], ['Herramientas para QEMU', 'Scripts para arrancar, manejar, estresar y depurar imágenes de prueba.']],
 ];

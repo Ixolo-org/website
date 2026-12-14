@@ -16,13 +16,13 @@ export const site = {
   domain: 'www.ixolo.org' as string | null,
   maintainer: 'David Montero',
 
-  repo: 'https://github.com/davmont/ixolo',
+  repo: 'https://github.com/Ixolo-org/ixolo',
   repoBranch: 'devel',
-  issues: 'https://github.com/davmont/ixolo/issues',
-  ci: 'https://github.com/davmont/ixolo/actions/workflows/ci.yml',
+  issues: 'https://github.com/Ixolo-org/ixolo/issues',
+  ci: 'https://github.com/Ixolo-org/ixolo/actions/workflows/ci.yml',
 
   /** Community channels (Comunidad page). */
-  discussions: 'https://github.com/davmont/ixolo/discussions',
+  discussions: 'https://github.com/Ixolo-org/ixolo/discussions',
   /** Private reports under the code of conduct (Contributor Covenant 2.1). */
   conductEmail: 'conduct@ixolo.org',
 

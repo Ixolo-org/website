@@ -1,13 +1,13 @@
 ---
 title: "MFS metadata journaling — design"
-source: "https://github.com/davmont/ixolo/blob/devel/minix/fs/mfs/JOURNAL_DESIGN.md"
-editUrl: "https://github.com/davmont/ixolo/blob/devel/minix/fs/mfs/JOURNAL_DESIGN.md"
+source: "https://github.com/Ixolo-org/ixolo/blob/devel/minix/fs/mfs/JOURNAL_DESIGN.md"
+editUrl: "https://github.com/Ixolo-org/ixolo/blob/devel/minix/fs/mfs/JOURNAL_DESIGN.md"
 sidebar:
   order: 2
 ---
 
 :::note[Generated from the source tree]
-This page is a copy of [`minix/fs/mfs/JOURNAL_DESIGN.md`](https://github.com/davmont/ixolo/blob/devel/minix/fs/mfs/JOURNAL_DESIGN.md) on the `devel` branch.
+This page is a copy of [`minix/fs/mfs/JOURNAL_DESIGN.md`](https://github.com/Ixolo-org/ixolo/blob/devel/minix/fs/mfs/JOURNAL_DESIGN.md) on the `devel` branch.
 Edit it there; `npm run sync-docs` refreshes this copy.
 :::
 

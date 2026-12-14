@@ -178,17 +178,19 @@ sistema entero desde dentro de {{name}} no se ha probado en amd64.
 
 ## El escritorio (opcional)
 
-El escritorio LXQt/Qt 6 no forma parte de una compilación normal. Es un
-conjunto de proyectos externos (GLib, D-Bus, Qt 6, partes de KDE Frameworks,
-LXQt) que se compilan fuera del árbol, a partir de fuentes fijadas con sus
+El escritorio Qt 6 no forma parte de una compilación normal. Es un
+conjunto de proyectos externos (GLib, D-Bus, Qt 6, KDE Frameworks, KDE
+Plasma, LXQt) que se compilan fuera del árbol, a partir de fuentes fijadas con sus
 sumas de comprobación en `releasetools/desktop-sources.manifest`, y se instalan
 en el directorio de destino. Consulta
 [`releasetools/DESKTOP.md`]({{repo}}/blob/{{branch}}/releasetools/DESKTOP.md).
 
 Paquetes extra en el host: `meson`, `ninja`, `cmake`, `curl`, `patch`,
 `pkg-config`, `sha256sum` y **un Qt en el host exactamente de la misma versión
-que el del sistema** (6.11.1), cuyos `moc`, `rcc` y `uic` ejecuta la
-compilación cruzada.
+que el del sistema** (6.12.1), cuyos `moc`, `rcc` y `uic` ejecuta la
+compilación cruzada. La pila se compila como bibliotecas compartidas;
+`MINIX_DESKTOP_LINK=static` compila en su lugar el escritorio LXQt anterior,
+todo estático.
 
 ```sh
 DESTDIR=$PWD/obj.amd64/destdir.amd64 \

@@ -38,7 +38,7 @@ which the build generates. If you add pages by hand, rebuild it with
 | 2 | System calls | 86 |
 | 3 | Library functions, including libc, curses and OpenSSL | about 3,300 |
 | 4 | Devices and drivers | 18 |
-| 5 | File formats: `fstab`, `rc.conf`, `system.conf`, `boot.cfg` | 66 |
+| 5 | File formats: `fstab`, `rc.conf`, `system.conf`, `boot.cfg` | 67 |
 | 6 | Games | 25 |
 | 7 | Miscellany: `hier`, `man`, `pkgsrc` | 31 |
 | 8 | System administration: `setup`, `minix-service`, `ifconfig` | about 160 |
@@ -98,6 +98,7 @@ See also the [file systems guide](/en/docs/admin/filesystems/).
 | [`netconf(8)`]({{repo}}/blob/{{branch}}/minix/commands/netconf/netconf.8) | Configure the network interactively; writes `/etc/ifconfig.<if>`. |
 | [`unix(8)`]({{repo}}/blob/{{branch}}/minix/net/uds/unix.8) | The UNIX domain socket service (UDS). |
 | [`certctl(8)`]({{repo}}/blob/{{branch}}/usr.sbin/certctl/certctl.8) | Manage the TLS trust anchors in `/etc/openssl/certs`. Imported from NetBSD-current. |
+| [`npfctl(8)`]({{repo}}/blob/{{branch}}/external/bsd/npf/dist/npfctl/npfctl.8), [`npf.conf(5)`]({{repo}}/blob/{{branch}}/external/bsd/npf/dist/npfctl/npf.conf.5) | The NPF firewall and its rule syntax. Upstream pages; what differs here is in the [networking guide](/en/docs/admin/network/#firewall-npf). New in {{name}}. |
 
 ### Inspecting the system
 
@@ -110,11 +111,12 @@ See also the [file systems guide](/en/docs/admin/filesystems/).
 
 ### Desktop
 
-New in {{name}} ([#503]({{repo}}/pull/503)).
+New in {{name}} ([#503]({{repo}}/pull/503), [#521]({{repo}}/pull/521)).
 
 | Page | What it covers |
 |---|---|
 | [`wlcompd(8)`]({{repo}}/blob/{{branch}}/minix/commands/wlcompd/wlcompd.8) | The Wayland compositor: draws on `/dev/fb0`, takes keyboard and mouse input, and serves clients on `$XDG_RUNTIME_DIR/wayland-N`. |
+| [`wlgreetd(8)`]({{repo}}/blob/{{branch}}/minix/commands/wlgreetd/wlgreetd.8) | The graphical login screen: starts `wlcompd`, checks the password and starts KDE Plasma or LXQt as the user. Enabled with `wlgreetd=YES`. |
 | [`fbcompd(8)`]({{repo}}/blob/{{branch}}/minix/commands/fbcompd/fbcompd.8) | The older proof-of-concept framebuffer compositor, which predates `wlcompd` and does not speak Wayland. |
 | [`wlclient(1)`]({{repo}}/blob/{{branch}}/minix/commands/wlclient/wlclient.1) | A small Wayland client that checks the stack from end to end against `wlcompd`. |
 | [`wlprobe(1)`]({{repo}}/blob/{{branch}}/minix/commands/wlprobe/wlprobe.1) | Checks, step by step, the shared-memory path a Wayland client uses to hand its pixels to the compositor. |

@@ -51,6 +51,7 @@ Límites actuales de este modelo:
 | Función | Estado | Notas |
 |---|---|---|
 | NX (no ejecución) | activa | La memoria mapeada sin `PROT_EXEC`, pilas incluidas, no es ejecutable. `mprotect` se respeta. |
+| W^X para el código cargado | activa | El código de un programa o servicio es de solo lectura y sus datos y su heap no son ejecutables, también cuando se copia en memoria en lugar de proyectarse desde su fichero (desde un ramdisk, o un proceso de arranque) ([PR #525]({{repo}}/pull/525)). La única excepción es el código del propio servidor VM. `/proc/<pid>/map` muestra la `x` de cada región. |
 | SMEP y SMAP | activas si la CPU las tiene | El núcleo no puede ejecutar páginas de usuario ni leerlas o escribirlas por accidente. No son obligatorias: las CPU antiguas arrancan sin ellas. |
 | Comprobación de punteros de usuario | activa | El núcleo rechaza un búfer de llamada al sistema que apunte a memoria del núcleo ([PR #440]({{repo}}/pull/440)). |
 | Protección de escritura en todas las CPU | activa | `CR0.WP` se activa en todos los procesadores, no solo en el primero. |
@@ -63,21 +64,27 @@ Límites actuales de este modelo:
 |---|---|---|
 | Protector de pila (`-fstack-protector`) | activo | Programas y bibliotecas de usuario. El valor de guarda sale de la fuente aleatoria del núcleo y cambia de un proceso a otro. |
 | `_FORTIFY_SOURCE=2` | activo | Programas y bibliotecas de usuario; la propia libc queda fuera. Los desbordamientos que el compilador puede detectar terminan en `SIGABRT`. |
-| ASLR | parcial | La pila y la base de `mmap` (bibliotecas compartidas, zonas de `malloc`) se aleatorizan en cada `exec`. |
-| Ejecutables PIE | **no** | Los ejecutables se enlazan en una dirección fija. |
-| RELRO | **no** | |
+| ASLR | parcial | La pila y la base de `mmap` (bibliotecas compartidas, zonas de `malloc`) se aleatorizan en cada `exec`, y también la dirección de carga de los programas PIE estáticos. |
+| Ejecutables PIE | programas estáticos | Los programas enlazados estáticamente son PIE estáticos ([PR #519]({{repo}}/pull/519), [PR #520]({{repo}}/pull/520)): se reubican solos y se cargan en una dirección aleatoria entre 4 GB y 4 GB + 1 TB. Los programas enlazados dinámicamente no son PIE. |
+| RELRO | programas estáticos | Los PIE estáticos dejan de solo lectura sus datos reubicados, y guardan `.rodata` en un segmento aparte que no se puede escribir ni ejecutar. Los programas y bibliotecas dinámicos del sistema base se enlazan sin RELRO, aunque el enlazador dinámico lo respeta en los programas que lo tienen ([PR #536]({{repo}}/pull/536)). |
 
 Dos consecuencias que conviene conocer:
 
-- **El ASLR es parcial.** Como los ejecutables no son independientes de la
-  posición, su código, sus datos y su montículo `brk` están en la misma
-  dirección en cada ejecución. Solo se mueven la pila y la zona de `mmap`. Los
-  exploits que se apoyan en código del programa principal no se ven frenados.
+- **El ASLR es parcial.** Los programas enlazados dinámicamente no son
+  independientes de la posición, así que su código, sus datos y su montículo
+  `brk` están en la misma dirección en cada ejecución; de ellos solo se
+  mueven la pila y la zona de `mmap`. En el sistema base, más o menos la mitad
+  de los programas son PIE estáticos y la otra mitad, dinámicos.
 - **El núcleo y los servicios del sistema no se compilan con protector de pila
   ni FORTIFY.** Esas opciones solo cubren los programas de usuario y las
   bibliotecas que enlazan. Los servicios que arranca RS mantienen además una
   disposición de memoria fija, que es la que espera la actualización en
   caliente.
+
+## Cortafuegos
+
+NPF, el filtro de paquetes de NetBSD, funciona dentro del servicio de red
+lwIP. Viene desactivado. Ver [Cortafuegos (NPF)](/es/docs/admin/network/#cortafuegos-npf).
 
 ## Cuentas y contraseñas
 
@@ -142,8 +149,8 @@ los servidores.
 
 Para que no haya sorpresas:
 
-- **Ejecutables PIE** y ASLR completo. Está previsto.
-- **RELRO**.
+- **PIE y RELRO para los programas enlazados dinámicamente**, y direcciones
+  aleatorias para los servicios del sistema.
 - **Protector de pila y FORTIFY para el núcleo y los servicios del sistema.**
 - **Secure Boot de UEFI.** La ISO arranca con UEFI, pero no está firmada.
 - Protección con **IOMMU** frente al DMA de los dispositivos.

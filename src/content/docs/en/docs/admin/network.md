@@ -136,6 +136,64 @@ add an `inet6` line to the interface file:
 inet6 2001:db8::20 prefixlen 64
 ```
 
+## Firewall (NPF)
+
+The packet filter is [NPF](https://github.com/rmind/npf), NetBSD's, in its
+standalone form. It runs inside the lwIP server and filters IPv4 and IPv6
+on every interface, with stateful rules, tables and NAT. It is controlled
+through `/dev/npf`, which only `root` may open, with the usual `npfctl`. The
+rule syntax is NetBSD's: see `npf.conf(5)` and `npfctl(8)`.
+
+Filtering is **off** until you start it. A small host firewall that lets
+everything out, and only SSH in:
+
+```text
+group default {
+	pass final on lo0 all
+	pass stateful out final all
+	pass stateful in final proto tcp to any port 22
+	block all
+}
+```
+
+Put it in `/etc/npf.conf`, check it, and turn it on at boot:
+
+```sh
+npfctl validate          # parse /etc/npf.conf and print the rules
+echo npf=YES >> /etc/rc.conf
+service npf start        # npfctl reload, then npfctl start
+npfctl show              # "filtering: active" and the loaded rules
+```
+
+`/etc/rc.d/npf` runs before the network daemons start. If the configuration
+does not load, it does not start filtering. Other commands you will use:
+
+| Command | Does |
+|---|---|
+| `npfctl reload` | Load `/etc/npf.conf` again; established connections keep their state |
+| `npfctl stop`, `npfctl flush` | Stop filtering; unload the rules |
+| `npfctl stats` | Packets passed and blocked, and state entries |
+| `npfctl list` | The connections NPF is tracking |
+| `npfctl table <name> add <address>` | Change a table at run time |
+
+How it differs from NPF on NetBSD:
+
+- A program whose outgoing packet is blocked gets `EHOSTUNREACH` ("No route
+  to host").
+- `return-rst` and `return-icmp` rules block without sending the reply, and
+  there is no `log` extension. The `normalize`, `ratelimit` and `rndblock`
+  extensions are built into `npfctl`.
+- Traffic between two local addresses is filtered on the interface that has
+  the destination address. Only traffic to `127.0.0.1` and `::1` goes
+  through `lo0`.
+- If lwIP restarts, NPF starts from nothing. With `npf=YES`, the recovery
+  script loads `/etc/npf.conf` again once the interfaces are configured, but
+  tables changed with `npfctl table`, dynamic rules and connection state are
+  lost.
+
+The details are in
+[`external/bsd/npf/README.minix`]({{repo}}/blob/{{branch}}/external/bsd/npf/README.minix).
+
 ## The lwIP server
 
 The TCP/IP stack is [lwIP](https://savannah.nongnu.org/projects/lwip/)
@@ -163,7 +221,9 @@ script `/etc/rs.lwip`. A new lwIP has none of the old state, so:
   must reconnect;
 - the script stops and restarts the known network daemons (`dhcpcd`,
   `inetd`, `sshd`, `syslogd`, `named`, `network`…) so that they reopen
-  their sockets and the interfaces are configured again.
+  their sockets and the interfaces are configured again;
+- the firewall rules are loaded again if `npf=YES` (see
+  [above](#firewall-npf)).
 
 A crashed **network driver** is cheaper: RS restarts it, lwIP reattaches the
 new process to the same interface, and the configuration and the sockets
@@ -238,6 +298,8 @@ distrusts a certificate. See `certctl(8)`.
 - NetBSD manual pages: [ifconfig.if(5)](https://man.netbsd.org/ifconfig.if.5),
   [rc.conf(5)](https://man.netbsd.org/rc.conf.5),
   [dhcpcd(8)](https://man.netbsd.org/dhcpcd.8),
-  [certctl(8)](https://man.netbsd.org/certctl.8)
+  [certctl(8)](https://man.netbsd.org/certctl.8),
+  [npf.conf(5)](https://man.netbsd.org/npf.conf.5),
+  [npfctl(8)](https://man.netbsd.org/npfctl.8)
 - Upstream MINIX 3 network guide (older stack and releases):
   <https://wiki.minix3.org/doku.php?id=usersguide:networkconfiguration>

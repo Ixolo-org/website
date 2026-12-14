@@ -121,6 +121,20 @@ Así que, para tener software que no está en el sistema base:
    tenga (ver arriba). Los mejores candidatos son programas sencillos con un
    `Makefile` normal o un script `configure`; lo que necesite interfaces de
    Linux habrá que portarlo.
+3. **Compílalo de forma cruzada en el host de compilación** con la
+   toolchain de una compilación desde el código. Desde diciembre de 2026 el
+   clang cruzado no necesita opciones extra: define `__minix` y `__unix__`,
+   enlaza con lld y da a los programas dinámicos `/usr/libexec/ld.elf_so`
+   como intérprete ([#536]({{repo}}/pull/536), [#537]({{repo}}/pull/537)):
+
+   ```sh
+   obj.amd64/tooldir.Linux-x86_64/bin/x86_64-elf64-minix-clang \
+     --sysroot=obj.amd64/destdir.amd64 -o hola hola.c
+   ```
+
+   Copia el programa al sistema para ejecutarlo. El directorio de
+   herramientas también trae `x86_64-elf64-minix-readelf` y
+   `x86_64-elf64-minix-ld`.
 
 Un port de pkgsrc para amd64, con repositorio binario, está en la hoja de
 ruta. Todavía no existe y no tiene fecha.
