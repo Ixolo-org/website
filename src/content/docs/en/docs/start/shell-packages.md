@@ -118,6 +118,19 @@ So, to get software that is not in base today:
    has it (see above). Simple programs with a plain `Makefile` or `configure`
    script are the best candidates; anything that needs Linux interfaces will
    need porting.
+3. **Cross-compile it on the build host** with the toolchain of a source
+   build. Since December 2026 the cross clang needs no extra flags: it
+   defines `__minix` and `__unix__`, links with lld and gives dynamic
+   programs `/usr/libexec/ld.elf_so` as their interpreter
+   ([#536]({{repo}}/pull/536), [#537]({{repo}}/pull/537)):
+
+   ```sh
+   obj.amd64/tooldir.Linux-x86_64/bin/x86_64-elf64-minix-clang \
+     --sysroot=obj.amd64/destdir.amd64 -o hello hello.c
+   ```
+
+   Copy the program onto the system to run it. The tool directory also has
+   `x86_64-elf64-minix-readelf` and `x86_64-elf64-minix-ld`.
 
 A pkgsrc port for amd64, with a binary repository, is on the roadmap. It does
 not exist yet, and there is no date for it.

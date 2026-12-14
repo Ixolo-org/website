@@ -47,6 +47,7 @@ Limits of this model, today:
 | Feature | Status | Notes |
 |---|---|---|
 | NX (no-execute) | on | Memory mapped without `PROT_EXEC`, including stacks, is not executable. `mprotect` is honoured. |
+| W^X for loaded code | on | A program's or service's code is read-only and its data and heap are not executable, also when it is copied in rather than mapped from its file (from a ramdisk, or a boot process) ([PR #525]({{repo}}/pull/525)). The one exception is the VM server's own code. `/proc/<pid>/map` shows each region's `x`. |
 | SMEP and SMAP | on when the CPU has them | The kernel can neither execute nor, by accident, read or write user pages. Not required: older CPUs boot without them. |
 | User pointer checks | on | The kernel refuses a system call buffer that points into kernel memory ([PR #440]({{repo}}/pull/440)). |
 | Write protection on all CPUs | on | `CR0.WP` is set on every processor, not only the first. |
@@ -59,20 +60,25 @@ Limits of this model, today:
 |---|---|---|
 | Stack protector (`-fstack-protector`) | on | User programs and libraries. The guard value comes from the kernel's random source and differs between processes. |
 | `_FORTIFY_SOURCE=2` | on | User programs and libraries; libc itself opts out. Overflows that the compiler can detect end in `SIGABRT`. |
-| ASLR | partial | The stack and the `mmap` base (shared libraries, `malloc` arenas) are randomized at each `exec`. |
-| PIE executables | **no** | Executables are linked at a fixed address. |
-| RELRO | **no** | |
+| ASLR | partial | The stack and the `mmap` base (shared libraries, `malloc` arenas) are randomized at each `exec`, and so is the load address of static PIE programs. |
+| PIE executables | static programs | Statically linked programs are static PIEs ([PR #519]({{repo}}/pull/519), [PR #520]({{repo}}/pull/520)): they relocate themselves and load at a random address between 4 GB and 4 GB + 1 TB. Dynamically linked programs are not PIE. |
+| RELRO | static programs | Static PIEs make their relocated data read-only, and keep `.rodata` in a separate segment that is neither writable nor executable. The base system's dynamic programs and libraries are linked without RELRO, though the dynamic linker honours it for programs that have it ([PR #536]({{repo}}/pull/536)). |
 
 Two consequences you should know about:
 
-- **ASLR is partial.** Because executables are not position-independent,
-  their code, data and `brk` heap are at the same address in every run. Only
-  the stack and the `mmap` area move. Exploits that rely on code from the main
-  program are not hindered.
+- **ASLR is partial.** Dynamically linked programs are not
+  position-independent, so their code, data and `brk` heap are at the same
+  address in every run; only their stack and `mmap` area move. In the base
+  system about half the programs are static PIEs and half are dynamic.
 - **The kernel and the system services are not built with the stack protector
   or FORTIFY.** Those options only cover user programs and the libraries they
   link. Services started by RS also keep a fixed memory layout, which live
   update expects.
+
+## Firewall
+
+NPF, the NetBSD packet filter, runs inside the lwIP network service. It is
+off by default. See [Firewall (NPF)](/en/docs/admin/network/#firewall-npf).
 
 ## Accounts and passwords
 
@@ -136,8 +142,8 @@ servers.
 
 So that there are no surprises:
 
-- **PIE executables** and full ASLR. Planned.
-- **RELRO**.
+- **PIE and RELRO for dynamically linked programs**, and random addresses
+  for system services.
 - **Stack protector and FORTIFY for the kernel and system services.**
 - **UEFI Secure Boot.** The ISO boots under UEFI, but it is not signed.
 - **IOMMU** protection against DMA from devices.

@@ -142,10 +142,10 @@ paso a paso qué ha pasado.
 
 ## Sobre el escritorio
 
-El escritorio LXQt experimental se compila aparte del resto del sistema y solo
-lo llevan las imágenes construidas con `MKDESKTOP=yes`: las instantáneas de
-desarrollo de la CI no lo traen. En una imagen que lo lleve, arranca con UEFI
-(ver arriba), entra y ejecuta `startlxqt`. Consulta [El escritorio](/es/docs/admin/desktop/) para
+El escritorio experimental (KDE Plasma o LXQt) se compila aparte del resto
+del sistema y solo lo llevan las imágenes construidas con `MKDESKTOP=yes`: las
+instantáneas de desarrollo de la CI no lo traen. En una imagen que lo lleve,
+arranca con UEFI (ver arriba), entra y ejecuta `startplasma` o `startlxqt`. Consulta [El escritorio](/es/docs/admin/desktop/) para
 saber en qué estado está y cómo compilarlo.
 
 ## Siguientes pasos

@@ -29,13 +29,17 @@ first steps on the installed system.
 | CPU | x86-64 with `FSGSBASE` | Intel since Ivy Bridge (2012); AMD Zen and newer. On Linux: `grep -o fsgsbase /proc/cpuinfo`. NX, SMEP, SMAP and PCID are used when present. Up to {{maxCpus}} CPUs. |
 | RAM | {{ram}} | The desktop needs more: see [Desktop](/en/docs/admin/desktop/#requirements). RAM above 4 GB is supported. |
 | Disk | {{disk}} | One MBR primary partition; `setup` checks the size it needs. |
-| Storage controller | AHCI (SATA), IDE, NVMe | The boot ramdisk picks AHCI or IDE by probing PCI. NVMe needs APIC mode, the default. `virtio_blk` is built but untested on amd64. |
+| Storage controller | AHCI (SATA), IDE, NVMe, virtio-blk | The boot ramdisk picks AHCI or IDE by probing PCI. NVMe needs APIC mode, the default. `setup` installs onto NVMe and virtio-blk disks too ([#522]({{repo}}/pull/522)): booted from the CD they are `c2d0` and `c3d0`, and `setup` writes `c0d0` into `fstab` and `boot.cfg`, the name the disk has once the system boots from it. |
 | Network card | Intel e1000 family | Best tested. See [Networking](/en/docs/admin/network/) for the others. |
 | USB | Mass storage only | EHCI, OHCI and xHCI controllers, also behind hubs. No USB keyboard or mouse: use PS/2 (or the emulated one in a VM). |
 | Firmware | BIOS for an installed disk; BIOS or UEFI for the ISO | No Secure Boot. |
 
-Most testing happens under QEMU/KVM. If you try {{name}} on a physical
-machine, please [report how it went]({{issues}}), whether it boots or not.
+Most testing happens under QEMU/KVM. Installs have also been tested in
+VirtualBox 7.2 (BIOS, PIIX3 chipset, SATA or IDE controller, 1 or 2 CPUs);
+ISOs built before 10 December 2026 hang there at boot
+([#526]({{repo}}/pull/526)). If you try {{name}} on a physical machine or
+another hypervisor, please [report how it went]({{issues}}), whether it
+boots or not.
 
 ## Install in QEMU
 

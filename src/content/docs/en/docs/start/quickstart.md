@@ -136,10 +136,10 @@ happened, step by step.
 
 ## About the desktop
 
-The experimental LXQt desktop is built separately from the rest of the
-system, and only images built with `MKDESKTOP=yes` carry it: the development
-snapshots from CI do not. On an image that has it, boot with UEFI (see above),
-log in and run `startlxqt`. See
+The experimental desktop (KDE Plasma or LXQt) is built separately from the
+rest of the system, and only images built with `MKDESKTOP=yes` carry it: the
+development snapshots from CI do not. On an image that has it, boot with UEFI
+(see above), log in and run `startplasma` or `startlxqt`. See
 [The desktop](/en/docs/admin/desktop/) for its state and how to build it.
 
 ## Next steps

@@ -241,7 +241,11 @@ corrección ([#506]({{repo}}/pull/506)), usa **Edit menu option** y añade
 Cómo usar {{name}} sin pantalla, con la consola en un puerto serie, se
 explica en [Sin gráficos: consola serie](/es/docs/start/quickstart/#sin-gráficos-consola-serie).
 En resumen: `console=tty00` lleva la consola al primer puerto serie, y las
-entradas de consola serie de la ISO lo añaden por ti.
+entradas de consola serie de la ISO lo añaden por ti. `init` lanza entonces
+un solo login en ese puerto. Los sistemas compilados antes del 8 de diciembre
+de 2026 lanzaban dos, que se disputaban la línea: se perdían inicios de
+sesión e `init` registraba `getty repeating too quickly on port /dev/tty00`
+([#523]({{repo}}/pull/523)).
 
 ## Apagar y reiniciar
 

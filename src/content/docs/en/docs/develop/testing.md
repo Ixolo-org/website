@@ -17,7 +17,7 @@ TCG (`-cpu max`) otherwise.
 | Suite | What it runs | Size | In CI |
 |---|---|---|---|
 | `boot` | Boots to `login:`, logs in, exits | 1 check | yes, before every other suite |
-| `quick` | The `minix/tests` programs that are fast and need no network | about 150 tests | yes |
+| `quick` | The `minix/tests` programs that are fast and need no network | about 170 tests | yes |
 | `full` | Every test the `run` script knows about | hours | no |
 | `pjdfstest` | POSIX file-system conformance ([pjdfstest](https://github.com/pjd/pjdfstest)) | {{pjdfstestTotal}} scripts | yes |
 | `posix` | The Open POSIX Test Suite from LTP 20250130 | {{posixTotal}} tests | no, run by hand |
@@ -92,7 +92,7 @@ it. That keeps the lists honest.
 | [`qemutest.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest.xfail) | `quick` | 11 entries: ptrace (42), 64-bit `strtoll` and arithmetic (45, 53, 66), ptyfs (77), one outdated test (`mfs`), one uninvestigated (`isofs`), and flaky ones |
 | [`qemutest-tcg.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-tcg.xfail) | `quick` under TCG | Timer-driven and slow tests that pass on KVM but stall on a slow emulated host; merged with the first list |
 | [`qemutest-pjdfstest.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-pjdfstest.xfail) | `pjdfstest` | 8 scripts: MFS keeps whole-second timestamps, and long paths do not fail with `ENAMETOOLONG` as POSIX expects |
-| [`qemutest-posix.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-posix.xfail) | `posix` | 67 entries, 11 of them flaky timing tests; each says how it failed |
+| [`qemutest-posix.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-posix.xfail) | `posix` | 49 entries, 11 of them flaky timing tests; each says how it failed |
 
 ## The Open POSIX Test Suite
 

@@ -174,15 +174,17 @@ of the system from inside {{name}} has not been tested on amd64.
 
 ## The desktop (optional)
 
-The LXQt/Qt 6 desktop is not part of a normal build. It is a set of upstream
-projects (GLib, D-Bus, Qt 6, parts of KDE Frameworks, LXQt) built out of tree,
+The Qt 6 desktop is not part of a normal build. It is a set of upstream
+projects (GLib, D-Bus, Qt 6, KDE Frameworks, KDE Plasma, LXQt) built out of tree,
 from sources pinned with checksums in `releasetools/desktop-sources.manifest`,
 and installed into the destination directory. See
 [`releasetools/DESKTOP.md`]({{repo}}/blob/{{branch}}/releasetools/DESKTOP.md).
 
 Extra host packages: `meson`, `ninja`, `cmake`, `curl`, `patch`,
 `pkg-config`, `sha256sum`, and **a host Qt of exactly the same version as the
-target** (6.11.1), whose `moc`, `rcc` and `uic` the cross build runs.
+target** (6.12.1), whose `moc`, `rcc` and `uic` the cross build runs. The
+stack is built as shared libraries; `MINIX_DESKTOP_LINK=static` builds the
+older all-static LXQt desktop instead.
 
 ```sh
 DESTDIR=$PWD/obj.amd64/destdir.amd64 \

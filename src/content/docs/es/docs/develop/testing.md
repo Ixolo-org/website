@@ -17,7 +17,7 @@ lo hace en tu máquina y en la CI. En el host solo necesitas `python3` y
 | Batería | Qué ejecuta | Tamaño | En la CI |
 |---|---|---|---|
 | `boot` | Arranca hasta `login:`, entra y sale | 1 comprobación | sí, antes de cualquier otra |
-| `quick` | Los programas de `minix/tests` que son rápidos y no necesitan red | unas 150 pruebas | sí |
+| `quick` | Los programas de `minix/tests` que son rápidos y no necesitan red | unas 170 pruebas | sí |
 | `full` | Todas las pruebas que conoce el script `run` | horas | no |
 | `pjdfstest` | Conformidad POSIX del sistema de ficheros ([pjdfstest](https://github.com/pjd/pjdfstest)) | {{pjdfstestTotal}} scripts | sí |
 | `posix` | La Open POSIX Test Suite de LTP 20250130 | {{posixTotal}} pruebas | no, se lanza a mano |
@@ -92,7 +92,7 @@ en el mismo cambio que la arregla. Así las listas no mienten.
 | [`qemutest.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest.xfail) | `quick` | 11 entradas: ptrace (42), `strtoll` y aritmética de 64 bits (45, 53, 66), ptyfs (77), una prueba desfasada (`mfs`), otra sin investigar (`isofs`) y otras inestables |
 | [`qemutest-tcg.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-tcg.xfail) | `quick` con TCG | Pruebas de temporizadores y pruebas lentas que pasan con KVM pero se atascan en un host emulado lento; se combina con la anterior |
 | [`qemutest-pjdfstest.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-pjdfstest.xfail) | `pjdfstest` | 8 scripts: MFS guarda las marcas de tiempo en segundos enteros, y las rutas largas no fallan con `ENAMETOOLONG` como espera POSIX |
-| [`qemutest-posix.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-posix.xfail) | `posix` | 67 entradas, 11 de ellas pruebas de tiempos inestables; cada una dice cómo falló |
+| [`qemutest-posix.xfail`]({{repo}}/blob/{{branch}}/releasetools/qemutest-posix.xfail) | `posix` | 49 entradas, 11 de ellas pruebas de tiempos inestables; cada una dice cómo falló |
 
 ## La Open POSIX Test Suite
 

@@ -82,7 +82,8 @@ modern host compiler is hard.
 ## The 2026 fork, and {{name}}
 
 In March 2026 David Montero ({{maintainer}}) forked the upstream repository
-as `davmont/minix` on GitHub, renamed `davmont/ixolo` in November 2026. The
+as `davmont/minix` on GitHub, renamed `davmont/ixolo` in November 2026 and
+later moved to the Ixolo-org organization as `Ixolo-org/ixolo`. The
 aim was to bring the system to 64-bit PCs without giving up what makes it
 worth studying: the small kernel, the isolated drivers and the self-repair.
 
@@ -98,6 +99,8 @@ worth studying: the small kernel, the isolated drivers and the self-repair.
 | late September | A QEMU test harness runs the test suites in CI on every pull request. |
 | October | POSIX work: job control, `kqueue`, message queues, POSIX file-system tests. Hardening: stack protector, `_FORTIFY_SOURCE`, SMEP/SMAP, partial ASLR, OpenSSH {{openssh}}. A 47-bit (128 TB) user address space. Real-time scheduling classes. |
 | November | `tmpfs`, shared memory across `fork`, thread cancellation. The Open POSIX Test Suite reaches {{posixPassed}} of {{posixTotal}} tests passing. |
+| late November – early December | A firewall: NPF, the NetBSD packet filter, inside the network service, with NAT. |
+| December | Static programs become position-independent and load at random addresses, with W^X for all loaded code. **KDE Plasma** runs on `wlcompd`, with a graphical login. The system installs under VirtualBox and onto NVMe and virtio disks. |
 | late 2026 | The project takes the name **{{name}}**. |
 
 Some items that upstream's roadmap still lists as future work, such as a

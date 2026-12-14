@@ -9,7 +9,7 @@ sidebar:
 
 :::note
 {{name}} has not had a release yet. These notes describe the `{{branch}}`
-branch as of November 2026 (up to [PR #514]({{repo}}/pull/514)) and will
+branch as of December 2026 (up to [PR #542]({{repo}}/pull/542)) and will
 become the notes of the first release.
 :::
 
@@ -19,8 +19,9 @@ become the notes of the first release.
 MINIX code dates from 2018 and ran on 32-bit x86 and ARM. The fork ported the
 kernel to amd64, then added multiprocessor support, a reworked virtual memory
 system, new and extended file systems, NVMe and USB storage, a newer network
-stack, a large part of POSIX's real-time and threads interfaces, security
-hardening and a current toolchain (LLVM/clang {{llvm}}). The microkernel
+stack with a packet filter, a large part of POSIX's real-time and threads
+interfaces, security hardening (position-independent programs at random
+addresses, W^X) and a current toolchain (LLVM/clang {{llvm}}). The microkernel
 design is unchanged: drivers and servers still run as isolated user
 processes, and a crashed driver is still restarted.
 
@@ -61,6 +62,17 @@ by the automated tests.
   menus boot single user ([#506]({{repo}}/pull/506)).
 - `hw.ncpu` reports the number of CPUs in the machine, not the most the
   kernel supports ([#513]({{repo}}/pull/513)).
+- Boots and installs under VirtualBox (tested with 7.2, SATA or IDE, 1 or 2
+  CPUs). The fixes behind it also apply elsewhere: an interrupt storm on
+  edge-triggered IO APIC lines, secondary CPUs that never set up an xAPIC
+  (they hung QEMU with `-cpu host,-x2apic -smp 2`), and IDE DMA descriptors
+  that had the wrong size on amd64 ([#526]({{repo}}/pull/526)).
+- `setup` installs onto virtio-blk and NVMe disks, and writes the names the
+  disk will have once it boots into `fstab` and `boot.cfg`
+  ([#522]({{repo}}/pull/522)).
+- With the console on a serial line (`console=tty00`), `init` runs one login
+  on that line instead of two that fought over it
+  ([#523]({{repo}}/pull/523)).
 
 ### Multiprocessor (SMP)
 
@@ -73,6 +85,11 @@ by the automated tests.
   ([#283]({{repo}}/pull/283), [#287]({{repo}}/pull/287)–[#289]({{repo}}/pull/289)),
   preemption of CPU-bound threads ([#379]({{repo}}/pull/379)), TLB shootdown
   for multithreaded processes ([#409]({{repo}}/pull/409)).
+- Fixes from a POSIX and SMP audit: a migrating process keeps its FPU state,
+  page tables are reloaded where they must be, the FPU state is switched in
+  under the kernel lock ([#529]({{repo}}/pull/529),
+  [#532]({{repo}}/pull/532)). The kernel spinlock spins on a read before it
+  tries to take the lock, with no long back-off ([#533]({{repo}}/pull/533)).
 - CPU affinity ([#473]({{repo}}/pull/473)) and real-time scheduling,
   `SCHED_FIFO` and `SCHED_RR` ([#464]({{repo}}/pull/464)).
 - Design notes: [SMP](/en/docs/design/smp/).
@@ -117,6 +134,9 @@ by the automated tests.
   [#218]({{repo}}/pull/218), [#265]({{repo}}/pull/265)) and exFAT
   ([#263]({{repo}}/pull/263), [#264]({{repo}}/pull/264)).
 - tmpfs, which also holds POSIX shared memory ([#483]({{repo}}/pull/483)).
+- `mount` and `printroot` recognise MFS version 4 file systems
+  ([#524]({{repo}}/pull/524)). The ISO 9660 file system reports its mounts
+  read-only ([#521]({{repo}}/pull/521)).
 - MFS zeroes the old tail of a file's last block when the file grows, and
   updates the access time when a mapping references the file
   ([#491]({{repo}}/pull/491)).
@@ -134,8 +154,13 @@ by the automated tests.
 - A framebuffer device, `/dev/fb0`, under UEFI.
 - The disk drivers read GPT partition tables when the MBR is only
   protective, up to four partitions ([#502]({{repo}}/pull/502)).
-- The e1000 network driver is the one tested. The other network, audio and
-  `virtio_blk` drivers build for amd64 but have not been tested on it.
+- `virtio_blk` reports a disk geometry for every partition, so the system
+  installs onto it ([#522]({{repo}}/pull/522)).
+- The e1000 network driver is the one tested. The other network and audio
+  drivers build for amd64 but have not been tested on it.
+- PCI: 64-bit BARs, PCIe extended configuration space, write-combining
+  device mappings, and `mmap()` of character devices
+  ([#521]({{repo}}/pull/521)).
 
 ### Networking
 
@@ -147,6 +172,10 @@ by the automated tests.
   ([#388]({{repo}}/pull/388)).
 - dhcpcd updated from 6.9.3 to 10.3.1 ([#206]({{repo}}/pull/206) and
   later); the ISC DHCP client and server were removed.
+- A firewall: NPF, the NetBSD packet filter, runs inside the lwIP service,
+  with `npfctl`, `/dev/npf`, `/etc/rc.d/npf`, NAT and interface address
+  tables ([#515]({{repo}}/pull/515)–[#518]({{repo}}/pull/518)). See
+  [Networking](/en/docs/admin/network/#firewall-npf).
 
 ### POSIX
 
@@ -175,6 +204,25 @@ by the automated tests.
   waits ([#510]({{repo}}/pull/510), [#512]({{repo}}/pull/512)).
 - Statically linked programs that use threads start up with correct
   thread-local storage ([#511]({{repo}}/pull/511)).
+- Thread cancellation is acted on only before a call does its work, so a
+  cancelled `read` no longer loses the data it took
+  ([#527]({{repo}}/pull/527), [#531]({{repo}}/pull/531)); `sem_wait` and
+  `sem_timedwait` are cancellation points on every kind of semaphore
+  ([#535]({{repo}}/pull/535)).
+- Process-shared objects, named semaphores and message queues are checked
+  by key or descriptor, with a quota per user; their timed waits follow
+  changes of the clock ([#530]({{repo}}/pull/530)). Programs linked
+  statically against the older libraries and using these objects must be
+  relinked.
+- `confstr`, `aligned_alloc`, `getlocalename_l`, the POSIX type of
+  `scandir`'s comparison function, and `setxattr` with the rest of
+  `<sys/xattr.h>` ([#538]({{repo}}/pull/538), [#542]({{repo}}/pull/542)).
+  The default stack limit and thread stack size are 4 MB, the size actually
+  mapped.
+- `tcsetpgrp` to a process group whose members have exited but not been
+  reaped works, which fixes an intermittent "Cannot set tty process group" in
+  `sh` on several CPUs ([#539]({{repo}}/pull/539)). `struct kevent`'s
+  `udata` is a `void *`, as on NetBSD 10 ([#540]({{repo}}/pull/540)).
 - Open POSIX Test Suite: {{posixPassed}} of {{posixTotal}} tests pass;
   pjdfstest: {{pjdfstestPassed}} of {{pjdfstestTotal}}. Details on the
   [POSIX page](/en/docs/reference/posix/).
@@ -189,8 +237,19 @@ by the automated tests.
 - Stack protector and `_FORTIFY_SOURCE=2` for user programs and libraries
   ([#436]({{repo}}/pull/436), [#444]({{repo}}/pull/444)).
 - Address-space randomization of the stack and the `mmap` base
-  ([#445]({{repo}}/pull/445)). Partial: executables are not PIE, so their
-  code, data and heap do not move.
+  ([#445]({{repo}}/pull/445)).
+- Static programs are position-independent (static PIE) and load at a random
+  address, with RELRO and a read-only, non-executable `.rodata`
+  ([#519]({{repo}}/pull/519), [#520]({{repo}}/pull/520)). Dynamically linked
+  programs and the system services still load at a fixed address.
+- W^X: the code of programs and services is no longer writable, nor their
+  data and heap executable, whichever way they are loaded; only the VM
+  server's own code stays writable ([#525]({{repo}}/pull/525),
+  [#534]({{repo}}/pull/534)). The kernel uses no
+  SSE registers outside FPU switching ([#520]({{repo}}/pull/520)).
+- Hardening from the POSIX and SMP audit: VM calls, `_lwp_unpark` and
+  `mq_notify` check who is calling, and physical mappings are not executable
+  ([#529]({{repo}}/pull/529)).
 - bcrypt password hashing; `setup` asks for a root password
   ([#443]({{repo}}/pull/443)).
 - OpenSSH {{openssh}} ([#446]({{repo}}/pull/446)), Mozilla CA certificates and
@@ -215,6 +274,12 @@ by the automated tests.
   ([#498]({{repo}}/pull/498)).
 - `malloc` locks spin briefly, then yield the CPU, instead of spinning
   ([#514]({{repo}}/pull/514)).
+- The cross clang has a MINIX target again (`__minix`, `__unix__`), links
+  with lld by default, and comes with `x86_64-elf64-minix-readelf` and
+  `-ld` ([#537]({{repo}}/pull/537)). The dynamic linker loads what lld
+  produces by default: more than two segments, RELRO, `DT_RUNPATH`,
+  `DT_FLAGS` ([#536]({{repo}}/pull/536), [#541]({{repo}}/pull/541)).
+  `/etc/profile` no longer sets `LD_LIBRARY_PATH`.
 - The kernel's stack traces (Shift+F9 on the console) cover processes that
   entered it through `SYSCALL` ([#509]({{repo}}/pull/509)).
 
@@ -222,6 +287,11 @@ by the automated tests.
 
 - A Wayland compositor (`wlcompd`), Qt 6 and LXQt, on the UEFI framebuffer
   with software rendering ([#329]({{repo}}/pull/329)–[#360]({{repo}}/pull/360)).
+- KDE Plasma 6.3 on `wlcompd`, started with `startplasma`, and a graphical
+  login screen, `wlgreetd`. Log Out, Restart and Shut Down work from Plasma.
+  The compositor gains the clipboard, all three mouse buttons, translucency
+  and KDE's shell and window-management protocols
+  ([#521]({{repo}}/pull/521)).
 - Opt-in: built out of tree, needs UEFI, not on the default ISO and not
   tested in CI. See the [desktop guide](/en/docs/admin/desktop/).
 - Manual pages for `wlcompd(8)`, `fbcompd(8)`, `wlclient(1)`, `wlprobe(1)`
@@ -238,13 +308,14 @@ by the automated tests.
 
 - amd64 only. i386 does not build on `{{branch}}`; ARM has not been
   maintained since the fork.
-- Tested mainly in QEMU/KVM.
+- Tested mainly in QEMU/KVM; installs are also tested in VirtualBox.
 - The installer, `setup`, installs for BIOS only, and is slow on an IDE
   disk under QEMU. See [Install to disk](/en/docs/start/install/).
 - No binary package repository for amd64. `pkg_add` is in the base system;
   `pkgin` is not.
 - No debugger (gdb or lldb).
-- Executables are not PIE; no RELRO.
+- Dynamically linked programs are not PIE and have no RELRO; system
+  services load at a fixed address.
 - Live update, an upstream feature, does not work on amd64: its test is a
   known failure.
 - No tool to enable swap; USB keyboards and mice are not supported; no UEFI
@@ -264,7 +335,7 @@ by the automated tests.
 | Nov 2018 | Last upstream commit, `4db99f4`: the base of the fork |
 | Mar 2026 | The fork starts |
 | May 2026 | amd64 boots to a login prompt (on `master`, [#153]({{repo}}/pull/153)) |
-| Jun–Nov 2026 | Development on `{{branch}}`, PRs [#154]({{repo}}/pull/154) to [#504]({{repo}}/pull/504) |
+| Jun–Dec 2026 | Development on `{{branch}}`, PRs [#154]({{repo}}/pull/154) to [#542]({{repo}}/pull/542) |
 
 The tree also has its own
 [`RELEASE_NOTES.md`]({{repo}}/blob/{{branch}}/RELEASE_NOTES.md). Apart from

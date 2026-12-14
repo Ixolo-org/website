@@ -86,7 +86,8 @@ antiguo con un compilador moderno en el anfitrión es complicado.
 
 En marzo de 2026 David Montero ({{maintainer}}) hizo un fork del
 repositorio de upstream en GitHub, `davmont/minix`, que en noviembre de 2026
-pasó a llamarse `davmont/ixolo`. El objetivo era llevar
+pasó a llamarse `davmont/ixolo` y después se trasladó a la organización
+Ixolo-org como `Ixolo-org/ixolo`. El objetivo era llevar
 el sistema a los PC de 64 bits sin renunciar a lo que lo hace interesante
 para estudiar: el núcleo pequeño, los drivers aislados y la
 autorreparación.
@@ -103,6 +104,8 @@ autorreparación.
 | finales de septiembre | Un arnés de pruebas sobre QEMU ejecuta las baterías de tests en CI en cada pull request. |
 | octubre | Trabajo de POSIX: control de trabajos, `kqueue`, colas de mensajes, pruebas POSIX de sistema de ficheros. Endurecimiento: stack protector, `_FORTIFY_SOURCE`, SMEP/SMAP, ASLR parcial, OpenSSH {{openssh}}. Un espacio de direcciones de usuario de 47 bits (128 TB). Clases de planificación de tiempo real. |
 | noviembre | `tmpfs`, memoria compartida a través de `fork`, cancelación de hilos. La Open POSIX Test Suite llega a {{posixPassed}} de {{posixTotal}} pruebas superadas. |
+| finales de noviembre – principios de diciembre | Un cortafuegos: NPF, el filtro de paquetes de NetBSD, dentro del servicio de red, con NAT. |
+| diciembre | Los programas estáticos pasan a ser independientes de posición y se cargan en direcciones aleatorias, con W^X para todo el código cargado. **KDE Plasma** funciona sobre `wlcompd`, con login gráfico. El sistema se instala en VirtualBox y en discos NVMe y virtio. |
 | finales de 2026 | El proyecto adopta el nombre **{{name}}**. |
 
 Algunas cosas que la hoja de ruta de upstream aún da como trabajo futuro,

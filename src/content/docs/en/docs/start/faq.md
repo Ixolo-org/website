@@ -91,9 +91,9 @@ but there is nothing to fetch. What you can do today is in
 
 ## Is there a graphical desktop?
 
-An experimental one: a native Wayland compositor with LXQt on Qt 6, software
-rendered. It needs UEFI and is built separately; it is not in the default ISO
-nor tested by CI. See [The desktop](/en/docs/admin/desktop/).
+An experimental one: KDE Plasma or LXQt on Qt 6, over a native Wayland
+compositor, software rendered, with a graphical login screen. It needs UEFI
+and is built separately; it is not in the default ISO nor tested by CI. See [The desktop](/en/docs/admin/desktop/).
 
 ## What about i386 and ARM?
 

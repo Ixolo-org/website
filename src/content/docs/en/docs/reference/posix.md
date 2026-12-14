@@ -55,18 +55,19 @@ has stayed.
 
 | Area | State |
 |---|---|
-| Threads | libpthread on kernel-scheduled threads (`_lwp_*` calls in PM). `fork` from a thread, `pthread_detach`, timed waits, asynchronous and deferred cancellation. Process-shared mutexes, condition variables, rwlocks and barriers. `PTHREAD_PRIO_INHERIT` and `PTHREAD_PRIO_PROTECT` mutexes. |
+| Threads | libpthread on kernel-scheduled threads (`_lwp_*` calls in PM). `fork` from a thread, `pthread_detach`, timed waits, asynchronous and deferred cancellation. A cancellation point acts on a cancel only before its call has done its work, so a cancelled `read` does not lose data ([#531]({{repo}}/pull/531)); `sem_wait` is a cancellation point on every kind of semaphore ([#535]({{repo}}/pull/535)). Process-shared mutexes, condition variables, rwlocks and barriers. `PTHREAD_PRIO_INHERIT` and `PTHREAD_PRIO_PROTECT` mutexes. Threads get 4 MB stacks by default. |
 | Signals | `SA_SIGINFO` with `ucontext`, `sigaltstack`, `SA_RESTART`, `pthread_kill`, delivery of a process signal to any thread that does not block it. Real-time signals `SIGRTMIN` to `SIGRTMAX`, queued with values: `sigqueue`, `sigwaitinfo`, `sigtimedwait`. |
 | Clocks and timers | `CLOCK_REALTIME`, `CLOCK_MONOTONIC`, process and thread CPU-time clocks, `timer_create` and the other `timer_*` calls, `clock_nanosleep`. Setting the clock no longer disturbs the monotonic clock or timed waits. With an invariant TSC, `clock_gettime` and `gettimeofday` read the two clocks to the nanosecond without a system call ([#493]({{repo}}/pull/493)). Timeouts of `select`, `poll`, `sigtimedwait`, timed waits, `setitimer`/`alarm` and POSIX timers never end early, and at most one tick late (two without the TSC); POSIX timers keep their expiry and interval in nanoseconds. |
-| IPC | POSIX message queues (`mq_*`), named and process-shared semaphores (up to 256 in the system), `shm_open` as files on a tmpfs at `/var/shm`. System V shared memory and semaphores, with `SEM_UNDO` ([#501]({{repo}}/pull/501)). |
+| IPC | POSIX message queues (`mq_*`), named and process-shared semaphores (up to 256 in the system, a quarter of them per user other than root), `shm_open` as files on a tmpfs at `/var/shm`. The IPC server checks every caller of a process-shared object by a random key, and of a named semaphore or queue by its descriptor ([#530]({{repo}}/pull/530)). System V shared memory and semaphores, with `SEM_UNDO` ([#501]({{repo}}/pull/501)). |
 | Asynchronous I/O | `aio_*` and `lio_listio` in `librt`. There is no kernel AIO: a pool of threads does the I/O with `pread` and `pwrite`. Completion signals arrive with `SI_ASYNCIO`. |
 | Scheduling | `sched_*` calls, `SCHED_FIFO` and `SCHED_RR` for root, in a band below the system services. If real-time processes use more than 95% of a CPU, they are throttled so a shell can still kill a runaway. CPU affinity with `sched_setaffinity_np` and `pthread_setaffinity_np`. |
 | File locks | `fcntl` record locks and `flock`. |
 | Path calls | The `*at` family, `O_NOFOLLOW`, `O_DIRECTORY`; a bad path pointer returns `EFAULT`. |
-| Files and I/O | `pread`/`pwrite`, `preadv`/`pwritev`, `posix_fallocate`, `O_SYNC`/`O_DSYNC`, `fdatasync` (a full `fsync`). `dup2` and `dup3` are atomic: another thread cannot get the target descriptor in between ([#499]({{repo}}/pull/499)). |
+| Files and I/O | `pread`/`pwrite`, `preadv`/`pwritev`, `posix_fallocate`, `O_SYNC`/`O_DSYNC`, `fdatasync` (a full `fsync`). Extended attributes through both `extattr_*` and `setxattr`/`getxattr`/`listxattr`/`removexattr` ([#538]({{repo}}/pull/538)). `dup2` and `dup3` are atomic: another thread cannot get the target descriptor in between ([#499]({{repo}}/pull/499)). |
 | Memory | `mmap` with `PROT_*` honoured, `mprotect`, `msync`, writable `MAP_SHARED` file mappings on MFS and tmpfs, `MAP_SHARED` anonymous memory shared across `fork`. `mlock` and `mlockall` pin pages, up to `RLIMIT_MEMLOCK` (8 MB by default; root may lock past it) ([#492]({{repo}}/pull/492)). |
-| Waiting | `select`, `pselect`, `poll` and `ppoll` for every process (the old limit of 25 processes at once is gone), `POLLNVAL`. `pselect`, `pollts`/`ppoll` and `paccept` change the signal mask atomically: a signal caught in between makes the call fail with `EINTR` instead of blocking ([#500]({{repo}}/pull/500)). `kqueue`/`kevent` with the read, write, vnode, timer and user filters. |
-| Job control | Sessions, process groups, a real stopped state (`SIGSTOP`, `SIGTSTP`, `SIGCONT`), `waitid`, the terminal's foreground process group with `SIGTTIN`/`SIGTTOU`, and job control in `/bin/sh` (`fg`, `bg`, `Ctrl-Z`). |
+| Waiting | `select`, `pselect`, `poll` and `ppoll` for every process (the old limit of 25 processes at once is gone), `POLLNVAL`. `pselect`, `pollts`/`ppoll` and `paccept` change the signal mask atomically: a signal caught in between makes the call fail with `EINTR` instead of blocking ([#500]({{repo}}/pull/500)). `kqueue`/`kevent` with the read, write, vnode, timer and user filters; `udata` is a `void *`, as on NetBSD 10 ([#540]({{repo}}/pull/540)). |
+| Job control | Sessions, process groups, a real stopped state (`SIGSTOP`, `SIGTSTP`, `SIGCONT`), `waitid`, the terminal's foreground process group with `SIGTTIN`/`SIGTTOU`, and job control in `/bin/sh` (`fg`, `bg`, `Ctrl-Z`). A process group whose members have exited but not been reaped can still be made the foreground group ([#539]({{repo}}/pull/539)). |
+| C library | Recent additions: `confstr`, C11 `aligned_alloc`, POSIX.1-2024 `getlocalename_l`, and `scandir`/`alphasort` with POSIX.1-2008's comparison type ([#538]({{repo}}/pull/538)). |
 
 For which server implements each call, see the
 [system call reference](/en/docs/reference/syscalls/).
@@ -113,9 +114,8 @@ The known-failure lists are the honest summary. Both are in the tree:
 - Writable `MAP_SHARED` file mappings work on MFS and tmpfs only; other file
   systems return `ENODEV`.
 - System V message queues (`msgget` and the rest) are not implemented.
-- Executables are not position-independent (PIE). This is not a POSIX
-  requirement, but it limits address-space randomization to the stack and
-  the `mmap` base.
+- `setxattr` with `XATTR_CREATE` or `XATTR_REPLACE` checks for the attribute
+  and then sets it, in two steps, not atomically.
 
 ## Running the suites yourself
 

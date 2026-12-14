@@ -38,7 +38,7 @@ que genera la compilación. Si añades páginas a mano, regenérala con
 | 2 | Llamadas al sistema | 86 |
 | 3 | Funciones de biblioteca: libc, curses, OpenSSL | unas 3300 |
 | 4 | Dispositivos y drivers | 18 |
-| 5 | Formatos de fichero: `fstab`, `rc.conf`, `system.conf`, `boot.cfg` | 66 |
+| 5 | Formatos de fichero: `fstab`, `rc.conf`, `system.conf`, `boot.cfg` | 67 |
 | 6 | Juegos | 25 |
 | 7 | Miscelánea: `hier`, `man`, `pkgsrc` | 31 |
 | 8 | Administración del sistema: `setup`, `minix-service`, `ifconfig` | unas 160 |
@@ -98,6 +98,7 @@ Mira también la [guía de sistemas de ficheros](/es/docs/admin/filesystems/).
 | [`netconf(8)`]({{repo}}/blob/{{branch}}/minix/commands/netconf/netconf.8) | Configura la red de forma interactiva; escribe `/etc/ifconfig.<if>`. |
 | [`unix(8)`]({{repo}}/blob/{{branch}}/minix/net/uds/unix.8) | El servicio de sockets de dominio UNIX (UDS). |
 | [`certctl(8)`]({{repo}}/blob/{{branch}}/usr.sbin/certctl/certctl.8) | Gestiona los certificados raíz de TLS en `/etc/openssl/certs`. Importado de NetBSD-current. |
+| [`npfctl(8)`]({{repo}}/blob/{{branch}}/external/bsd/npf/dist/npfctl/npfctl.8), [`npf.conf(5)`]({{repo}}/blob/{{branch}}/external/bsd/npf/dist/npfctl/npf.conf.5) | El cortafuegos NPF y la sintaxis de sus reglas. Páginas de upstream; lo que cambia aquí está en la [guía de red](/es/docs/admin/network/#cortafuegos-npf). Nuevas en {{name}}. |
 
 ### Inspeccionar el sistema
 
@@ -110,11 +111,12 @@ Mira también la [guía de sistemas de ficheros](/es/docs/admin/filesystems/).
 
 ### Escritorio
 
-Nuevas en {{name}} ([#503]({{repo}}/pull/503)).
+Nuevas en {{name}} ([#503]({{repo}}/pull/503), [#521]({{repo}}/pull/521)).
 
 | Página | Qué cubre |
 |---|---|
 | [`wlcompd(8)`]({{repo}}/blob/{{branch}}/minix/commands/wlcompd/wlcompd.8) | El compositor Wayland: dibuja en `/dev/fb0`, recibe la entrada del teclado y el ratón, y atiende a los clientes en `$XDG_RUNTIME_DIR/wayland-N`. |
+| [`wlgreetd(8)`]({{repo}}/blob/{{branch}}/minix/commands/wlgreetd/wlgreetd.8) | La pantalla de login gráfica: arranca `wlcompd`, comprueba la contraseña y arranca KDE Plasma o LXQt como el usuario. Se activa con `wlgreetd=YES`. |
 | [`fbcompd(8)`]({{repo}}/blob/{{branch}}/minix/commands/fbcompd/fbcompd.8) | El compositor de framebuffer anterior, una prueba de concepto previa a `wlcompd` que no habla Wayland. |
 | [`wlclient(1)`]({{repo}}/blob/{{branch}}/minix/commands/wlclient/wlclient.1) | Un pequeño cliente Wayland que comprueba la pila de principio a fin contra `wlcompd`. |
 | [`wlprobe(1)`]({{repo}}/blob/{{branch}}/minix/commands/wlprobe/wlprobe.1) | Comprueba, paso a paso, el camino de memoria compartida por el que un cliente Wayland pasa sus píxeles al compositor. |

@@ -1,13 +1,13 @@
 ---
 title: "VM page reclaim — Phase A: clean-page reclaim"
-source: "https://github.com/davmont/ixolo/blob/devel/minix/servers/vm/RECLAIM_DESIGN.md"
-editUrl: "https://github.com/davmont/ixolo/blob/devel/minix/servers/vm/RECLAIM_DESIGN.md"
+source: "https://github.com/Ixolo-org/ixolo/blob/devel/minix/servers/vm/RECLAIM_DESIGN.md"
+editUrl: "https://github.com/Ixolo-org/ixolo/blob/devel/minix/servers/vm/RECLAIM_DESIGN.md"
 sidebar:
   order: 4
 ---
 
 :::note[Generated from the source tree]
-This page is a copy of [`minix/servers/vm/RECLAIM_DESIGN.md`](https://github.com/davmont/ixolo/blob/devel/minix/servers/vm/RECLAIM_DESIGN.md) on the `devel` branch.
+This page is a copy of [`minix/servers/vm/RECLAIM_DESIGN.md`](https://github.com/Ixolo-org/ixolo/blob/devel/minix/servers/vm/RECLAIM_DESIGN.md) on the `devel` branch.
 Edit it there; `npm run sync-docs` refreshes this copy.
 :::
 
