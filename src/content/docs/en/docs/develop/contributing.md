@@ -184,7 +184,7 @@ each:
 ## Documentation
 
 - **This site** is a separate repository,
-  [davmont/ixolo-site](https://github.com/davmont/ixolo-site). Fixes to these
+  [Ixolo-org/website](https://github.com/Ixolo-org/website). Fixes to these
   pages go there.
 - **Design documents live in the OS repository**, next to the code they
   describe (for example `minix/fs/mfs/JOURNAL_DESIGN.md` or

@@ -29,7 +29,7 @@ export default defineConfig({
         es: { label: 'Español', lang: 'es' },
       },
       social: [{ icon: 'github', label: 'GitHub', href: site.repo }],
-      editLink: { baseUrl: 'https://github.com/davmont/ixolo-site/edit/main/' },
+      editLink: { baseUrl: 'https://github.com/Ixolo-org/website/edit/main/' },
       customCss: ['./src/styles/starlight.css'],
       routeMiddleware: './src/routeData.ts',
       components: {
